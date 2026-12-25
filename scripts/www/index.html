@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>简单记</title>
+<style>
+:root{
+  --primary:#4f7cff;
+  --primary-dark:#3b66e6;
+  --danger:#f0565a;
+  --bg1:#eef1f8;
+  --bg2:#e2e9f8;
+  --text:#1f2733;
+  --text-sub:#7a8499;
+  --radius:16px;
+  --fs:1;
+  /* 刘海/挖孔摄像头的安全区；壳里不生效时下面还有固定余量兜底 */
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+html[data-font="sm"]{ --fs:.88 }
+html[data-font="lg"]{ --fs:1.12 }
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+body{
+  min-height:100vh;
+  background:linear-gradient(160deg,#eef2f7 0%,#e6edf4 45%,#eef3f7 100%);
+  background-attachment:fixed;
+  padding:calc(34px + var(--safe-top)) 16px 110px;
+  color:var(--text);
+  position:relative;
+  overflow-x:hidden;
+  overscroll-behavior-y:none;
+}
+html{overscroll-behavior-y:none}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(320px 320px at 12% 8%,rgba(79,124,255,.12),transparent 70%),
+    radial-gradient(360px 360px at 92% 22%,rgba(60,150,180,.10),transparent 70%),
+    radial-gradient(300px 300px at 85% 88%,rgba(100,130,170,.10),transparent 70%);
+}
+body>*{position:relative;z-index:1}
+body::after{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:rgba(238,242,247,.55);opacity:0;transition:opacity .2s;
+}
+body.has-bg{background-size:cover;background-position:center;background-repeat:no-repeat}
+body.has-bg::after{opacity:1}
+html[data-theme="dark"] body::after{background:rgba(15,17,20,.62)}
+.wrap{max-width:720px;margin:0 auto}
+.glass{
+  background:rgba(255,255,255,.55);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.7);
+  box-shadow:0 8px 24px rgba(70,90,140,.12);
+}
+.header{text-align:center;margin:14px 2px 24px}
+.page-title{
+  font-size:calc(40px * var(--fs));font-weight:800;letter-spacing:8px;text-indent:8px;
+  background:linear-gradient(135deg,#2f6bd8 0%,#3aa0c8 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 10px rgba(47,107,216,.22));
+}
+.title-sub{font-size:calc(15px * var(--fs));color:var(--text-sub);letter-spacing:2px;margin-top:10px}
+.title-line{width:64px;height:3px;margin:14px auto 0;border-radius:3px;background:linear-gradient(90deg,#2f6bd8,#3aa0c8)}
+.card{border-radius:var(--radius);padding:18px 16px;margin-bottom:14px}
+.card-title{font-size:calc(15px * var(--fs));font-weight:600;margin-bottom:12px}
+input,textarea,select{
+  width:100%;padding:12px 13px;border:1px solid rgba(255,255,255,.8);
+  border-radius:12px;margin-bottom:12px;font-size:calc(15px * var(--fs));background:rgba(255,255,255,.65);
+  color:var(--text);outline:none;transition:border-color .15s, box-shadow .15s, background .15s;
+}
+input:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,124,255,.15);background:#fff}
+textarea{resize:vertical;line-height:1.6}
+button{
+  padding:10px 16px;border:none;border-radius:12px;background:var(--primary);color:#fff;
+  font-size:calc(15px * var(--fs));font-weight:500;cursor:pointer;transition:background .15s, transform .1s, box-shadow .15s;
+  box-shadow:0 3px 10px rgba(79,124,255,.25);
+}
+button:hover{background:var(--primary-dark)}
+button:active{transform:scale(.97)}
+.btn-del{background:var(--danger);box-shadow:0 3px 10px rgba(240,86,90,.22)}
+.btn-del:hover{background:#e0484c}
+.btn-gray{background:rgba(154,163,184,.85);box-shadow:none}
+.btn-gray:hover{background:#8791a8}
+
+.item-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px;border-radius:14px;margin-bottom:10px;background:rgba(255,255,255,.5);
+  border:1px solid rgba(255,255,255,.7);transition:background .15s;
+}
+.item-row:last-child{margin-bottom:0}
+.item-row:hover{background:rgba(255,255,255,.75)}
+.item-left{flex:1;min-width:0;cursor:pointer;display:flex;align-items:center;gap:12px}
+.item-icon{
+  width:38px;height:38px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,rgba(79,124,255,.9),rgba(122,160,255,.9));
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:calc(18px * var(--fs));
+}
+.item-name{font-size:calc(16px * var(--fs));font-weight:600}
+.item-count{display:inline-block;font-size:calc(12px * var(--fs));color:var(--primary);background:rgba(230,239,255,.9);border-radius:10px;padding:2px 9px;margin-left:6px}
+
+.detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.detail-title{font-weight:700;font-size:calc(19px * var(--fs));flex:1;min-width:0}
+
+.note-item{
+  display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;
+  background:rgba(255,255,255,.78);margin-bottom:6px;border:1px solid rgba(219,226,238,.7);
+  box-shadow:0 2px 6px rgba(70,90,140,.06);
+}
+.note-item:last-child{margin-bottom:0}
+.note-main{flex:1;min-width:0;max-width:calc(100% - 84px)}
+.note-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.time-text{font-size:calc(12px * var(--fs));color:var(--text-sub);margin-bottom:1px}
+.note-head .time-text{margin-bottom:0}
+.note-imgs{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.note-thumb{width:34px;height:34px;border-radius:8px}
+.note-content{font-size:calc(15px * var(--fs));line-height:1.45;white-space:pre-wrap}
+.view-content{font-size:calc(15px * var(--fs));line-height:1.7;white-space:pre-wrap;word-break:break-word;margin-bottom:12px;min-height:24px}
+.view-content:empty{display:none}
+.note-actions{display:flex;flex-direction:row;gap:8px;flex-shrink:0}
+.act-btn{
+  width:34px;height:34px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;
+  border-radius:50%;font-size:calc(15px * var(--fs));line-height:1;background:rgba(79,124,255,.12);color:var(--primary);
+}
+.act-del{background:rgba(240,86,90,.12);color:var(--danger)}
+.act-btn:active{transform:scale(.92)}
+.row-actions{display:flex;flex-direction:row;gap:8px;flex-shrink:0}
+.mini-actions{display:flex;gap:6px;flex-shrink:0;align-items:center}
+.mini-actions .act-btn{width:30px;height:30px;font-size:calc(13px * var(--fs))}
+.back-btn{
+  height:38px;min-width:38px;width:auto;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:5px;
+  border-radius:12px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.7);
+  font-size:calc(14px * var(--fs));color:var(--text);box-shadow:0 3px 10px rgba(70,90,140,.12);
+  white-space:nowrap;
+}
+.back-btn:active{transform:scale(.94)}
+.empty{color:var(--text-sub);font-size:calc(14px * var(--fs));text-align:center;padding:24px 0}
+
+.group-block{margin-bottom:14px}
+.group-block:last-child{margin-bottom:0}
+.group-row{
+  background:linear-gradient(135deg,rgba(79,124,255,.16),rgba(122,160,255,.12));
+  border:1px solid rgba(79,124,255,.25);
+}
+.group-row .item-name{color:#2b4fb8}
+.record-children{padding:4px 0 4px 14px}
+.record-mini{
+  display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;
+  background:rgba(240,242,248,.7);margin-top:8px;cursor:pointer;
+  border:1px solid rgba(220,225,235,.8);transition:background .15s;
+}
+.record-mini:hover{background:rgba(232,236,245,.9)}
+.mini-icon{font-size:calc(16px * var(--fs))}
+.mini-name{flex:1;font-size:calc(15px * var(--fs));font-weight:500;color:#3a4356}
+
+.bottom-bar{
+  position:fixed;left:0;right:0;bottom:max(24vh,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px;
+  padding:0 16px;background:none;border:none;box-shadow:none;backdrop-filter:none;
+}
+.half-btn{
+  flex:0 0 auto;width:52px;height:52px;padding:0;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.22);
+  border:1px solid rgba(255,255,255,.6);
+  color:#2f6bd8;font-size:24px;font-weight:600;line-height:1;
+  box-shadow:0 4px 16px rgba(47,107,216,.14), inset 0 1px 0 rgba(255,255,255,.5);
+  backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);
+}
+.half-btn:hover{background:rgba(255,255,255,.34)}
+.half-btn:active{transform:scale(.97)}
+
+.fab{
+  position:fixed;left:50%;margin-left:-26px;bottom:max(24vh,env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;
+  background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.6);
+  color:#2f6bd8;font-size:24px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 16px rgba(47,107,216,.14), inset 0 1px 0 rgba(255,255,255,.5);
+  backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);
+  z-index:30;padding:0;
+}
+.fab:hover{background:rgba(255,255,255,.34)}
+.fab:active{transform:scale(.97)}
+
+.modal-mask{
+  position:fixed;inset:0;background:rgba(30,40,70,.35);backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:40;padding:20px;
+}
+.modal-mask.show{display:flex}
+.modal{
+  width:100%;max-width:420px;border-radius:22px;padding:22px 18px 20px;
+  background:rgba(255,255,255,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,.7);box-shadow:0 16px 40px rgba(30,40,70,.25);
+}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end}
+.modal-actions button{min-width:80px}
+.icon-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+.icon-cell{
+  aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:calc(22px * var(--fs));
+  border-radius:14px;background:rgba(240,242,248,.8);border:1px solid rgba(220,225,235,.8);
+  cursor:pointer;transition:background .15s, border-color .15s, transform .1s;
+}
+.icon-cell:hover{background:rgba(232,236,245,.95)}
+.icon-cell.sel{background:rgba(79,124,255,.16);border-color:var(--primary);transform:scale(1.05)}
+@media (max-width:480px){
+  /* 顶部留出挖孔/状态栏空间，避免前置摄像头挡住标题 */
+  body{padding:calc(46px + var(--safe-top)) 12px 100px}
+  .header{margin:10px 2px 18px}
+  .page-title{font-size:calc(35px * var(--fs));letter-spacing:5px;text-indent:5px}
+  .title-sub{font-size:calc(15.5px * var(--fs));letter-spacing:1.5px;margin-top:9px}
+  .card{padding:14px 12px;margin-bottom:12px}
+  .detail-head{gap:8px;margin-bottom:12px}
+  .detail-title{font-size:calc(17px * var(--fs))}
+  .detail-head button{padding:8px 12px;font-size:calc(13px * var(--fs))}
+  .modal{padding:18px 14px 16px;border-radius:18px}
+  .icon-grid{gap:8px}
+  .icon-cell{font-size:calc(20px * var(--fs));border-radius:12px}
+  .item-name{font-size:calc(15px * var(--fs))}
+  .note-content{font-size:calc(14px * var(--fs))}
+}
+
+/* ---------- 首页设置入口 ---------- */
+.header{position:relative}
+.settings-btn{
+  position:absolute;right:0;top:0;width:38px;height:38px;border-radius:12px;z-index:5;
+  background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.7);
+  font-size:18px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 10px rgba(70,90,140,.12);padding:0;
+}
+.settings-btn:active{transform:scale(.94)}
+
+/* ---------- 设置弹窗 ---------- */
+.settings-block{margin-bottom:16px}
+.settings-label{font-size:calc(13px * var(--fs));font-weight:600;color:var(--text-sub);margin-bottom:8px}
+.theme-opts{display:flex;gap:8px}
+.theme-opt{
+  flex:1;padding:10px 4px;border-radius:12px;background:#f4f6f9;border:1px solid #e3e8ef;
+  text-align:center;font-size:calc(13px * var(--fs));color:var(--text);cursor:pointer;
+}
+.theme-opt.sel{background:rgba(79,124,255,.14);border-color:var(--primary);color:var(--primary);font-weight:600}
+.data-row{display:flex;gap:10px}
+.data-row button{flex:1}
+.settings-note{font-size:calc(12px * var(--fs));color:var(--text-sub);line-height:1.6;margin-top:8px}
+
+/* ---------- 图片 ---------- */
+.img-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.img-grid:empty{margin-bottom:0}
+.img-thumb{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#f0f3f7}
+.img-thumb img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.img-del{
+  position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;
+  background:rgba(0,0,0,.55);color:#fff;font-size:12px;line-height:1;
+  display:flex;align-items:center;justify-content:center;padding:0;box-shadow:none;
+}
+.img-add-row{margin-bottom:12px;display:flex;gap:10px}
+.img-add-row .img-add-btn{flex:1}
+.img-add-btn{font-size:calc(13px * var(--fs))}
+
+/* ---------- 轻量富文本 ---------- */
+.rich-bar{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.rich-btn{
+  width:34px;height:34px;padding:0;display:flex;align-items:center;justify-content:center;
+  border-radius:10px;background:#f4f6f9;border:1px solid #e3e8ef;color:var(--text);font-size:calc(15px * var(--fs));
+}
+.rich-btn:active{transform:scale(.92)}
+.rich-colors{display:flex;gap:6px;align-items:center}
+.color-dot{width:20px;height:20px;border-radius:50%;padding:0;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.2);cursor:pointer}
+.rich-edit{
+  min-height:110px;max-height:260px;overflow-y:auto;padding:12px 13px;border:1px solid rgba(255,255,255,.8);
+  border-radius:12px;background:rgba(255,255,255,.65);font-size:calc(15px * var(--fs));line-height:1.6;word-break:break-word;
+}
+.rich-edit:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,124,255,.15);background:#fff}
+.rich-edit:empty::before{content:attr(data-placeholder);color:var(--text-sub)}
+.rich-edit ul,.note-content ul,.view-content ul{margin:4px 0;padding-left:20px}
+.rich-edit li,.note-content li,.view-content li{margin:2px 0}
+
+/* ---------- 拖拽 ---------- */
+.dragging{opacity:.55;box-shadow:0 8px 20px rgba(70,90,140,.25)}
+.sortable{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sortable.dragging{cursor:grabbing}
+
+/* ---------- 日期 农历/阳历 ---------- */
+.date-row{margin-bottom:12px}
+.date-mode{display:flex;gap:8px;margin-bottom:8px}
+.mode-chip{flex:1;padding:8px 4px;border-radius:10px;background:#f4f6f9;border:1px solid #e3e8ef;font-size:calc(13px * var(--fs));color:var(--text);cursor:pointer}
+.mode-chip.sel{background:rgba(79,124,255,.14);border-color:var(--primary);color:var(--primary);font-weight:600}
+.lunar-picker{display:flex;gap:8px;margin-bottom:8px}
+.lunar-picker select{flex:1;padding:10px 4px;border-radius:12px;background:#f4f6f9;border:1px solid #e3e8ef;color:var(--text);font-size:calc(14px * var(--fs));min-width:0}
+.date-hint{font-size:calc(12px * var(--fs));color:var(--text-sub);margin-top:2px}
+[data-theme="dark"] .mode-chip{background:#232830;border-color:#2c3138;color:#d6dbe2}
+[data-theme="dark"] .lunar-picker select{background:#1a1e23;border-color:#2c3138;color:#e6e9ee}
+.lightbox-mask{
+  position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.86);padding:20px;
+}
+.lightbox-mask.show{display:flex}
+.lightbox-img{max-width:100%;max-height:100%;border-radius:12px;object-fit:contain}
+[data-theme="dark"] .img-thumb{background:#232830}
+[data-theme="dark"] .img-add-btn{background:#232830;color:#d6dbe2;border:1px solid #2c3138}
+[data-theme="dark"] .rich-btn{background:#232830;border-color:#2c3138;color:#d6dbe2}
+[data-theme="dark"] .rich-edit{background:#1a1e23;border-color:#2c3138;color:#e6e9ee}
+[data-theme="dark"] .rich-edit:focus{background:#20252b}
+
+/* ---------- 轻提示 & 自绘确认框（不依赖壳的 alert/confirm） ---------- */
+.toast{
+  position:fixed;left:50%;bottom:calc(max(26vh,120px) + env(safe-area-inset-bottom));
+  transform:translateX(-50%) translateY(16px);max-width:80%;padding:11px 16px;border-radius:14px;
+  background:rgba(28,36,54,.9);color:#fff;font-size:calc(14px * var(--fs));line-height:1.55;
+  text-align:center;white-space:pre-wrap;opacity:0;pointer-events:none;z-index:70;
+  transition:opacity .18s, transform .18s;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.confirm-text{
+  font-size:calc(15px * var(--fs));line-height:1.7;color:var(--text);white-space:pre-wrap;
+  margin-bottom:18px;word-break:break-word;
+}
+
+/* ---------- 深色模式 ---------- */
+[data-theme="dark"] body{background:linear-gradient(160deg,#121417 0%,#171a1f 45%,#131518 100%);color:#e6e9ee}
+[data-theme="dark"] body::before{
+  background:
+    radial-gradient(320px 320px at 12% 8%,rgba(79,124,255,.10),transparent 70%),
+    radial-gradient(360px 360px at 92% 22%,rgba(60,150,180,.08),transparent 70%),
+    radial-gradient(300px 300px at 85% 88%,rgba(100,130,170,.08),transparent 70%);
+}
+[data-theme="dark"] .glass{background:rgba(30,34,40,.82);border-color:#2c3138;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+[data-theme="dark"] .item-row{background:#1e2228;border-color:#2c3138}
+[data-theme="dark"] .item-row:hover{background:#252a31}
+[data-theme="dark"] .item-count{background:#233044;color:#7aa8ff}
+[data-theme="dark"] .note-item{background:#1e2228;border-color:#2c3138;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+[data-theme="dark"] .time-text{color:#9aa3ad}
+[data-theme="dark"] .record-mini{background:#232830;border-color:#2c3138}
+[data-theme="dark"] .record-mini:hover{background:#2a3038}
+[data-theme="dark"] .mini-name{color:#d6dbe2}
+[data-theme="dark"] .group-row{background:linear-gradient(135deg,rgba(79,124,255,.18),rgba(122,160,255,.10));border-color:rgba(79,124,255,.3)}
+[data-theme="dark"] .group-row .item-name{color:#9dbcf5}
+[data-theme="dark"] input,[data-theme="dark"] textarea{background:#1a1e23;border-color:#2c3138;color:#e6e9ee}
+[data-theme="dark"] input:focus,[data-theme="dark"] textarea:focus{background:#20252b}
+[data-theme="dark"] .modal{background:#1e2228;border-color:#2c3138;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+[data-theme="dark"] .icon-cell{background:#232830;border-color:#2c3138}
+[data-theme="dark"] .icon-cell:hover{background:#2a3038}
+[data-theme="dark"] .half-btn,[data-theme="dark"] .fab{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#7aa8ff;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+[data-theme="dark"] .theme-opt{background:#232830;border-color:#2c3138;color:#d6dbe2}
+[data-theme="dark"] .theme-opt.sel{background:rgba(79,124,255,.22);border-color:var(--primary);color:#9dbcf5}
+[data-theme="dark"] .settings-btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16)}
+[data-theme="dark"] .back-btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);color:#d6dbe2}
+[data-theme="dark"] .empty,[data-theme="dark"] .title-sub,[data-theme="dark"] .settings-note{color:#9aa3ad}
+
+/* ---------- 搜索高亮 ---------- */
+mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
+
+/* ---------- 批量选择 ---------- */
+.batch-toggle{
+  padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.7);
+  font-size:calc(13px * var(--fs));color:var(--primary);box-shadow:0 3px 10px rgba(70,90,140,.12);
+}
+.batch-toggle.active{background:rgba(79,124,255,.16);border-color:var(--primary);font-weight:600}
+.batch-bar{
+  position:fixed;left:0;right:0;bottom:max(24vh,env(safe-area-inset-bottom));display:none;
+  justify-content:center;gap:10px;padding:0 16px;z-index:30;
+}
+.batch-bar.show{display:flex}
+.batch-bar .bb-btn{padding:10px 14px;border-radius:12px;font-size:calc(13px * var(--fs));display:flex;align-items:center;gap:6px}
+.batch-bar .bb-del{background:var(--danger)}
+.batch-bar .bb-gray{background:rgba(154,163,184,.85);box-shadow:none}
+.note-item.sel{background:rgba(79,124,255,.10);border-color:var(--primary)}
+.note-check{width:22px;height:22px;flex-shrink:0;accent-color:var(--primary)}
+
+/* ---------- 回收站 ---------- */
+.trash-item{
+  display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;
+  background:rgba(255,255,255,.78);margin-bottom:8px;border:1px solid rgba(219,226,238,.7);
+}
+.trash-item:last-child{margin-bottom:0}
+.trash-info{flex:1;min-width:0}
+.trash-name{font-size:calc(15px * var(--fs));font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trash-meta{font-size:calc(12px * var(--fs));color:var(--text-sub);margin-top:2px}
+.trash-actions{display:flex;gap:8px;flex-shrink:0}
+.trash-actions .act-btn{width:34px;height:34px}
+[data-theme="dark"] .trash-item{background:#1e2228;border-color:#2c3138}
+</style>
+</head>
+<body>
+
+<!-- ===== 视图：分组首页 ===== -->
+<div class="wrap">
+<div id="viewHome">
+  <div class="header">
+    <div class="page-title">简单记</div>
+    <div class="title-sub">随手记录 · 轻存点滴</div>
+    <div class="title-line"></div>
+    <button class="settings-btn" onclick="openSettings()" title="设置">⚙️</button>
+  </div>
+  <div class="card glass"><div id="groupList"></div></div>
+</div>
+
+<!-- ===== 视图：分组下的记录 ===== -->
+<div id="viewGroup" style="display:none">
+  <div class="detail-head">
+    <button class="back-btn" onclick="goHome()" title="返回">← 返回</button>
+    <div class="detail-title" id="groupTitle"></div>
+  </div>
+  <div class="card glass"><div id="recordList"></div></div>
+</div>
+
+<!-- ===== 视图：记录下的记事 ===== -->
+<div id="viewRecord" style="display:none">
+  <div class="detail-head">
+    <button class="back-btn" onclick="backToHome()" title="返回">← 返回</button>
+    <div class="detail-title" id="recordTitle"></div>
+    <button class="batch-toggle" id="batchToggle" onclick="toggleBatch()">☑️ 多选</button>
+  </div>
+  <div class="card glass"><input id="searchInput" placeholder="搜索内容" oninput="renderNotes()"></div>
+  <div class="card glass">
+    <div class="card-title">记事列表</div>
+    <div id="noteList"></div>
+  </div>
+</div>
+</div>
+
+<!-- 底部长条 -->
+<div id="bottomBar" class="bottom-bar">
+  <button class="half-btn" id="barLeft" onclick="addGroup()">＋</button>
+  <button class="half-btn" id="barRight" onclick="addRecord()" style="display:none">＋</button>
+</div>
+
+<!-- 悬浮 + -->
+<button id="fab" class="fab" style="display:none" onclick="openModal()">＋</button>
+
+<!-- 批量操作栏 -->
+<div id="batchBar" class="batch-bar">
+  <button class="bb-btn bb-gray" onclick="batchCancel()">取消</button>
+  <button class="bb-btn bb-gray" onclick="batchExport()">📤 导出</button>
+  <button class="bb-btn bb-del" onclick="batchDelete()">🗑️ 删除</button>
+</div>
+
+<!-- 居中弹窗：新增记事 -->
+<div id="modalMask" class="modal-mask" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="card-title" id="modalTitle">新增记事</div>
+    <div class="date-row">
+      <div class="date-mode">
+        <button type="button" id="modeSolar" class="mode-chip sel" onclick="setDateMode('solar')">阳历</button>
+        <button type="button" id="modeLunar" class="mode-chip" onclick="setDateMode('lunar')">农历</button>
+      </div>
+      <input id="modalDate" type="date">
+      <div id="lunarPicker" class="lunar-picker" style="display:none">
+        <select id="lunarYearSel"></select>
+        <select id="lunarMonthSel"></select>
+        <select id="lunarDaySel"></select>
+      </div>
+      <div class="date-hint" id="dateHint"></div>
+    </div>
+    <div class="rich-bar">
+      <button type="button" class="rich-btn" title="加粗" onmousedown="event.preventDefault()" onclick="richCmd('bold')"><b>B</b></button>
+      <button type="button" class="rich-btn" title="列表" onmousedown="event.preventDefault()" onclick="richCmd('insertUnorderedList')">•</button>
+      <span class="rich-colors">
+        <button type="button" class="color-dot" style="background:#1f2733" title="黑色" onmousedown="event.preventDefault()" onclick="richColor('#1f2733')"></button>
+        <button type="button" class="color-dot" style="background:#f0565a" title="红色" onmousedown="event.preventDefault()" onclick="richColor('#f0565a')"></button>
+        <button type="button" class="color-dot" style="background:#4f7cff" title="蓝色" onmousedown="event.preventDefault()" onclick="richColor('#4f7cff')"></button>
+        <button type="button" class="color-dot" style="background:#3aa071" title="绿色" onmousedown="event.preventDefault()" onclick="richColor('#3aa071')"></button>
+        <button type="button" class="color-dot" style="background:#f0903a" title="橙色" onmousedown="event.preventDefault()" onclick="richColor('#f0903a')"></button>
+      </span>
+    </div>
+    <div id="modalContent" class="rich-edit" contenteditable="true" data-placeholder="填写记事内容（可留空）"></div>
+    <div id="modalImgGrid" class="img-grid"></div>
+    <div class="img-add-row" id="imgAddRow">
+      <button type="button" class="btn-gray img-add-btn" onclick="document.getElementById('modalImgInput').click()">🖼️ 相册图片</button>
+      <button type="button" class="btn-gray img-add-btn" onclick="document.getElementById('modalCamInput').click()">📷 拍照</button>
+    </div>
+    <input type="file" id="modalImgInput" accept="image/*" multiple style="display:none" onchange="onPickImages(event)">
+    <input type="file" id="modalCamInput" accept="image/*" capture="environment" style="display:none" onchange="onPickImages(event)">
+    <div class="modal-actions">
+      <button class="btn-gray" onclick="closeModal()">取消</button>
+      <button onclick="saveNoteFromModal()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 居中弹窗：新建分组/记录（名称+图标） -->
+<div id="nameMask" class="modal-mask" onclick="closeNameModal(event)">
+  <div class="modal">
+    <div class="card-title" id="nameModalTitle">新建分组</div>
+    <div class="icon-grid" id="iconGrid"></div>
+    <input id="nameInput" placeholder="输入名称">
+    <div class="modal-actions">
+      <button class="btn-gray" onclick="closeNameModal()">取消</button>
+      <button onclick="saveNameModal()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 居中弹窗：设置 -->
+<div id="settingsMask" class="modal-mask" onclick="closeSettings(event)">
+  <div class="modal">
+    <div class="card-title">设置</div>
+    <div class="settings-block">
+      <div class="settings-label">外观主题</div>
+      <div class="theme-opts">
+        <button class="theme-opt" data-theme-mode="light" onclick="setTheme('light')">☀️ 浅色</button>
+        <button class="theme-opt" data-theme-mode="dark" onclick="setTheme('dark')">🌙 深色</button>
+        <button class="theme-opt" data-theme-mode="system" onclick="setTheme('system')">📱 跟随系统</button>
+      </div>
+    </div>
+    <div class="settings-block">
+      <div class="settings-label">字体大小</div>
+      <div class="theme-opts">
+        <button class="theme-opt" data-font-mode="sm" onclick="setFontSize('sm')">小</button>
+        <button class="theme-opt" data-font-mode="md" onclick="setFontSize('md')">标准</button>
+        <button class="theme-opt" data-font-mode="lg" onclick="setFontSize('lg')">大</button>
+      </div>
+    </div>
+    <div class="settings-block">
+      <div class="settings-label">背景图片</div>
+      <div class="data-row">
+        <button onclick="document.getElementById('bgFile').click()">上传背景图</button>
+        <button class="btn-gray" id="bgClearBtn" onclick="clearBg()">移除背景</button>
+      </div>
+      <div class="settings-note">图片会作为整页背景自动裁剪铺满；浅色/深色下都会叠加一层半透明遮罩，保证文字清晰。背景仅保存在本设备，不随备份导出。</div>
+    </div>
+    <div class="settings-block">
+      <div class="settings-label">数据管理（换手机迁移）</div>
+      <div class="data-row">
+        <button onclick="openBackup()">导出备份</button>
+        <button class="btn-gray" onclick="openRestore()">粘贴恢复</button>
+      </div>
+      <div class="settings-note">备份以文本形式给出（壳不支持保存文件）：整段复制后发到微信「文件传输助手」或备忘录另存为 .json；新手机上打开「粘贴恢复」，把文本粘进去即可。恢复会覆盖当前全部数据。</div>
+    </div>
+    <div class="settings-block">
+      <div class="settings-label">回收站</div>
+      <div class="data-row">
+        <button onclick="openTrash()">🗂️ 查看回收站</button>
+      </div>
+      <div class="settings-note">误删的分组、记录、记事会先进入回收站，可在此恢复；回收站内容保留 30 天，到期自动清理，也可手动清空。</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-gray" onclick="closeSettings()">关闭</button>
+    </div>
+  </div>
+</div>
+<!-- 背景图选择 -->
+<input type="file" id="bgFile" accept="image/*" style="display:none" onchange="onPickBg(event)">
+
+<!-- 回收站弹窗 -->
+<div id="trashMask" class="modal-mask" onclick="closeTrash(event)">
+  <div class="modal">
+    <div class="card-title">🗂️ 回收站</div>
+    <div id="trashList"></div>
+    <div class="modal-actions" style="margin-top:12px">
+      <button class="btn-gray" onclick="emptyTrash()">清空回收站</button>
+    </div>
+  </div>
+</div>
+<!-- 导出备份（壳不支持下载，改成文本复制） -->
+<div id="backupMask" class="modal-mask" onclick="if(event.target===this)closeBackup()">
+  <div class="modal">
+    <div class="card-title">导出备份</div>
+    <div class="settings-note" style="margin:0 0 10px">整段复制下面的文本，发到微信「文件传输助手」或存进备忘录，改后缀为 .json 备用。文本较长时可长按文本框全选复制。</div>
+    <textarea id="backupText" readonly style="-webkit-user-select:text;user-select:text;min-height:170px;font-size:12px;line-height:1.5"></textarea>
+    <div class="data-row" style="margin-bottom:10px">
+      <button onclick="copyBackup(true)">复制完整备份</button>
+      <button class="btn-gray" onclick="copyBackup(false)">只复制文字</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-gray" onclick="closeBackup()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 粘贴恢复 -->
+<div id="restoreMask" class="modal-mask" onclick="if(event.target===this)closeRestore()">
+  <div class="modal">
+    <div class="card-title">粘贴恢复</div>
+    <div class="settings-note" style="margin:0 0 10px">把之前备份的 JSON 文本粘贴到下面，点「恢复」。恢复会覆盖当前全部数据。</div>
+    <textarea id="restoreText" placeholder="在这里粘贴备份内容…" style="-webkit-user-select:text;user-select:text;min-height:150px;font-size:12px;line-height:1.5"></textarea>
+    <div class="modal-actions">
+      <button class="btn-gray" onclick="closeRestore()">取消</button>
+      <button onclick="doRestore()">恢复</button>
+    </div>
+  </div>
+</div>
+
+<!-- 轻提示 -->
+<div id="toast" class="toast"></div>
+
+<!-- 自绘确认框（壳里 confirm() 可能不弹，用这个代替） -->
+<div id="confirmMask" class="modal-mask" onclick="if(event.target===this)closeConfirm(false)">
+  <div class="modal">
+    <div class="card-title">确认</div>
+    <div class="confirm-text" id="confirmText"></div>
+    <div class="modal-actions">
+      <button class="btn-gray" onclick="closeConfirm(false)">取消</button>
+      <button id="confirmOk" onclick="closeConfirm(true)">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 居中弹窗：查看记事详情 -->
+<div id="viewMask" class="modal-mask" onclick="closeNoteDetail(event)">
+  <div class="modal">
+    <div class="card-title">查看记事</div>
+    <div class="time-text" id="viewDate" style="margin-bottom:10px"></div>
+    <div class="view-content" id="viewContent"></div>
+    <div class="img-grid" id="viewImgGrid"></div>
+    <div class="modal-actions">
+      <button class="btn-gray" onclick="closeNoteDetail()">关闭</button>
+      <button class="btn-gray" onclick="shareNote()">📤 分享</button>
+      <button onclick="editFromDetail()">编辑</button>
+    </div>
+  </div>
+</div>
+
+<!-- 大图预览 -->
+<div id="lightboxMask" class="lightbox-mask" onclick="closeLightbox()">
+  <img id="lightboxImg" class="lightbox-img" alt="预览图" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+</div>
+
+<script>
+// ---------- 数据（兼容旧版迁移） ----------
+function loadData(){
+  let raw = JSON.parse(localStorage.getItem("catNoteData") || "null")
+  if(raw && raw.groups){ if(!Array.isArray(raw.trash)) raw.trash=[]; return raw }
+  let groups = []
+  if(raw && raw.items){
+    const recGroup = { id:"g"+Math.random().toString(36).slice(2,8), name:"未分组", records:[] }
+    raw.items.forEach(it=>{
+      if(it.type === "group"){
+        groups.push({ id:it.id, name:it.name, records:[] })
+      }else{
+        recGroup.records.push({ id:it.id, name:it.name, notes:it.notes || [] })
+      }
+    })
+    if(recGroup.records.length) groups.push(recGroup)
+  }
+  return { groups, trash:[] }
+}
+let data = loadData()
+const TRASH_DAYS = 30
+function cleanExpiredTrash(){
+  if(!Array.isArray(data.trash)) data.trash=[]
+  const cutoff = Date.now() - TRASH_DAYS*24*3600*1000
+  const before = data.trash.length
+  data.trash = data.trash.filter(t=>{
+    const ts = t.deletedAt ? new Date(t.deletedAt).getTime() : 0
+    return !isNaN(ts) && ts > cutoff
+  })
+  return before !== data.trash.length
+}
+if(cleanExpiredTrash()) saveData(true)   // 过期清理结果立即写回
+let activeGroup = null
+let activeRecord = null
+
+// 保存数据：本地存储满时给出提示，不再静默失败
+let quotaWarned = false
+function saveData(quiet){
+  try{
+    localStorage.setItem("catNoteData", JSON.stringify(data))
+    return true
+  }catch(err){
+    if(!quiet && !quotaWarned){
+      quotaWarned = true
+      toast("保存失败：本机存储空间已满（图片占用较多）。\n请先导出备份，再删除部分记事里的图片或清理回收站后重试。")
+    }
+    return false
+  }
+}
+function uid(){ return "x"+Math.random().toString(36).slice(2,9) }
+
+// ---------- 页面内提示与确认框 ----------
+// 壳（WebView）里 alert/confirm 有时不弹或直接返回 false，删除就会“点了没反应”，
+// 所以提示和确认都自己画，不依赖壳的对话框。
+let toastTimer = null
+function toast(msg){
+  const el = document.getElementById("toast")
+  if(!el) return
+  el.textContent = String(msg == null ? "" : msg)
+  el.classList.add("show")
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(()=>el.classList.remove("show"), 2400)
+}
+let confirmResolve = null
+function uiConfirm(message, okText){
+  return new Promise(resolve=>{
+    if(confirmResolve){ const prev = confirmResolve; confirmResolve = null; prev(false) }
+    confirmResolve = resolve
+    document.getElementById("confirmText").textContent = String(message == null ? "" : message)
+    document.getElementById("confirmOk").textContent = okText || "确定"
+    document.getElementById("confirmMask").classList.add("show")
+  })
+}
+function closeConfirm(result){
+  document.getElementById("confirmMask").classList.remove("show")
+  const fn = confirmResolve
+  confirmResolve = null
+  if(fn) fn(!!result)
+}
+
+const ICONS = ["🛡️","💼","🪥","🏍️","🐱","💊","📅","🔧","📁","🏠","🚗",
+               "📝","💰","🩺","📌","📎","🍚","📖","✅","⏰"]
+const DEFAULT_GROUP_ICON = "📂"
+const DEFAULT_RECORD_ICON = "📝"
+let nameMode = "group"      // group | record | groupEdit | recordEdit
+let selectedIcon = DEFAULT_GROUP_ICON
+let editingTargetId = null
+let currentView = "home"
+
+// ---------- 主题（浅色 / 深色 / 跟随系统） ----------
+const THEME_KEY = "catNoteTheme"
+const themeMql = window.matchMedia("(prefers-color-scheme: dark)")
+function currentThemeMode(){ return localStorage.getItem(THEME_KEY) || "system" }
+function applyTheme(){
+  const mode = currentThemeMode()
+  const t = mode === "system" ? (themeMql.matches ? "dark" : "light") : mode
+  document.documentElement.setAttribute("data-theme", t)
+  document.querySelectorAll(".theme-opt").forEach(b=>b.classList.toggle("sel", b.dataset.themeMode===mode))
+}
+function setTheme(mode){
+  localStorage.setItem(THEME_KEY, mode)
+  applyTheme()
+}
+if(themeMql.addEventListener) themeMql.addEventListener("change", applyTheme)
+else if(themeMql.addListener) themeMql.addListener(applyTheme)
+applyTheme()
+
+// ---------- 字体大小（小 / 标准 / 大） ----------
+const FONT_KEY = "catNoteFontSize"
+function currentFontSize(){ return localStorage.getItem(FONT_KEY) || "md" }
+function applyFontSize(){
+  const f = currentFontSize()
+  document.documentElement.setAttribute("data-font", f)
+  document.querySelectorAll("[data-font-mode]").forEach(b=>b.classList.toggle("sel", b.dataset.fontMode===f))
+}
+function setFontSize(mode){
+  localStorage.setItem(FONT_KEY, mode)
+  applyFontSize()
+}
+applyFontSize()
+
+// ---------- 自定义背景图 ----------
+const BG_KEY = "catNoteBg"
+function applyBg(){
+  const url = localStorage.getItem(BG_KEY) || ""
+  const body = document.body
+  if(url){
+    body.style.backgroundImage = `url("${url}")`
+    body.classList.add("has-bg")
+  }else{
+    body.style.backgroundImage = ""
+    body.classList.remove("has-bg")
+  }
+  const clearBtn = document.getElementById("bgClearBtn")
+  if(clearBtn) clearBtn.style.opacity = url ? "1" : ".5"
+}
+function onPickBg(event){
+  const f = event.target.files[0]
+  if(!f) return
+  compressImage(f, dataUrl=>{
+    if(!dataUrl){ toast("这张图读取失败，换一张试试"); return }
+    try{
+      localStorage.setItem(BG_KEY, dataUrl)
+      applyBg()
+      toast("背景已更新")
+    }catch(err){
+      toast("背景图太大，本机存储放不下，换一张小一点的图")
+    }
+  })
+  event.target.value = ""
+}
+function clearBg(){
+  localStorage.removeItem(BG_KEY)
+  applyBg()
+  toast("已移除背景")
+}
+applyBg()
+
+// ---------- 农历 / 阳历转换 ----------
+const lunarInfo = [
+  0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+  0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+  0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+  0x06566,0x0d4a0,0x0ea50,0x16a95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+  0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+  0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,
+  0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+  0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,
+  0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+  0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x05ac0,0x0ab60,0x096d5,0x092e0,
+  0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+  0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+  0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+  0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+  0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
+  0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06aa0,0x1a6c4,0x0aae0,
+  0x092e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,
+  0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,
+  0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,
+  0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252,
+  0x0d520,
+];
+const LUNAR_MONTHS = ["正月","二月","三月","四月","五月","六月","七月","八月","九月","十月","冬月","腊月"]
+const LUNAR_DAYS = ["初一","初二","初三","初四","初五","初六","初七","初八","初九","初十",
+  "十一","十二","十三","十四","十五","十六","十七","十八","十九","二十",
+  "廿一","廿二","廿三","廿四","廿五","廿六","廿七","廿八","廿九","三十"]
+function leapMonth(y){ return lunarInfo[y-1900] & 0xf }
+function leapDays(y){ if(leapMonth(y)) return (lunarInfo[y-1900]&0x10000)?30:29; return 0 }
+function monthDays(y,m){ return (lunarInfo[y-1900]&(0x8000>>(m-1)))?30:29 }
+function lYearDays(y){ let s=348; for(let i=0x8000;i>0x8;i>>=1){ s+=(lunarInfo[y-1900]&i)?1:0 } return s+leapDays(y) }
+function solarToLunar(y,m,d){
+  let offset=Math.floor((Date.UTC(y,m-1,d)-Date.UTC(1900,0,31))/86400000)
+  let lY=1900,dOfYear=0
+  for(;lY<2101 && offset>0;lY++){ dOfYear=lYearDays(lY); offset-=dOfYear }
+  if(offset<0){ offset+=dOfYear; lY-- }
+  let lM=1,leap=leapMonth(lY),isLeap=false,matchedIsLeap=false
+  for(;lM<13;lM++){
+    let dm,thisIsLeap=false
+    if(leap===lM && isLeap){ dm=leapDays(lY); thisIsLeap=true }
+    else { dm=monthDays(lY,lM) }
+    if(offset<dm){ matchedIsLeap=thisIsLeap; break }
+    offset-=dm
+    if(leap===lM && !isLeap){ isLeap=true; lM-- }
+  }
+  return {year:lY,month:lM,day:offset+1,isLeap:matchedIsLeap}
+}
+function lunarToSolar(y,m,d,isLeap){
+  let days=0
+  for(let i=1900;i<y;i++) days+=lYearDays(i)
+  for(let i=1;i<m;i++){ days+=monthDays(y,i); if(i===leapMonth(y)) days+=leapDays(y) }
+  if(isLeap) days+=monthDays(y,m)
+  days+=d-1
+  const dt=new Date(Date.UTC(1900,0,31)+days*86400000)
+  return {y:dt.getUTCFullYear(),m:dt.getUTCMonth()+1,d:dt.getUTCDate()}
+}
+function lunarLabel(solarStr){
+  if(!solarStr) return ""
+  const p=String(solarStr).split("-")
+  if(p.length!==3) return ""
+  const l=solarToLunar(+p[0],+p[1],+p[2])
+  return `（农历${l.isLeap?'闰':''}${LUNAR_MONTHS[l.month-1]}${LUNAR_DAYS[l.day-1]}）`
+}
+
+// ---------- 日期录入：农历/农历切换 ----------
+let dateMode = "solar"
+function lunarSelEls(){
+  return { y:document.getElementById('lunarYearSel'), m:document.getElementById('lunarMonthSel'), d:document.getElementById('lunarDaySel') }
+}
+function rebuildMonthOptions(y){
+  const { m:mSel } = lunarSelEls()
+  const leap=leapMonth(y)
+  mSel.innerHTML=""
+  for(let i=1;i<=12;i++) mSel.add(new Option(LUNAR_MONTHS[i-1],i))
+  if(leap) mSel.add(new Option("闰"+LUNAR_MONTHS[leap-1],"leap"+leap))
+}
+function rebuildDayOptions(){
+  const { y:ySel, m:mSel, d:dSel } = lunarSelEls()
+  const y=+ySel.value, mv=mSel.value
+  const isLeap=mv.startsWith("leap"), mn=isLeap?+mv.slice(4):+mv
+  const dc=isLeap?leapDays(y):monthDays(y,mn)
+  dSel.innerHTML=""
+  for(let i=1;i<=dc;i++) dSel.add(new Option(LUNAR_DAYS[i-1],i))
+}
+function buildLunarYearOptions(){
+  const { y:ySel } = lunarSelEls()
+  ySel.innerHTML=""
+  for(let yy=1900;yy<=2100;yy++) ySel.add(new Option(yy+"年",yy))
+}
+function syncLunarFromSolar(){
+  const v=document.getElementById('modalDate').value
+  if(!v) return
+  const [y,m,d]=v.split('-').map(Number)
+  const l=solarToLunar(y,m,d)
+  const { y:ySel, m:mSel, d:dSel } = lunarSelEls()
+  ySel.value=String(l.year)
+  rebuildMonthOptions(l.year)
+  mSel.value=l.isLeap?("leap"+l.month):String(l.month)
+  rebuildDayOptions()
+  dSel.value=String(l.day)
+}
+function syncSolarFromLunar(){
+  const { y:ySel, m:mSel, d:dSel } = lunarSelEls()
+  const y=+ySel.value, mv=mSel.value, d=+dSel.value
+  const isLeap=mv.startsWith("leap"), mn=isLeap?+mv.slice(4):+mv
+  const s=lunarToSolar(y,mn,d,isLeap)
+  document.getElementById('modalDate').value=`${s.y}-${String(s.m).padStart(2,'0')}-${String(s.d).padStart(2,'0')}`
+}
+function updateDateHint(){
+  const v=document.getElementById('modalDate').value
+  const hint=document.getElementById('dateHint')
+  if(!v){ hint.textContent=""; return }
+  const [y,m,d]=v.split('-').map(Number)
+  const l=solarToLunar(y,m,d)
+  hint.textContent=`阳历 ${v} · 农历${l.isLeap?'闰':''}${LUNAR_MONTHS[l.month-1]}${LUNAR_DAYS[l.day-1]}`
+}
+function setDateMode(mode){
+  dateMode=mode
+  document.getElementById('modeSolar').classList.toggle('sel',mode==='solar')
+  document.getElementById('modeLunar').classList.toggle('sel',mode==='lunar')
+  document.getElementById('modalDate').style.display=mode==='solar'?"":"none"
+  document.getElementById('lunarPicker').style.display=mode==='lunar'?"flex":"none"
+  if(mode==='lunar'){ buildLunarYearOptions(); syncLunarFromSolar() }
+  updateDateHint()
+}
+function initLunarUI(){
+  buildLunarYearOptions()
+  const { y:ySel, m:mSel, d:dSel } = lunarSelEls()
+  ySel.addEventListener('change',()=>{ rebuildMonthOptions(+ySel.value); rebuildDayOptions(); syncSolarFromLunar(); updateDateHint() })
+  mSel.addEventListener('change',()=>{ rebuildDayOptions(); syncSolarFromLunar(); updateDateHint() })
+  dSel.addEventListener('change',()=>{ syncSolarFromLunar(); updateDateHint() })
+  document.getElementById('modalDate').addEventListener('input',()=>{ if(dateMode==='lunar') syncLunarFromSolar(); updateDateHint() })
+}
+initLunarUI()
+
+function showView(which){
+  currentView = which
+  document.getElementById("viewHome").style.display = which==="home"?"":"none"
+  document.getElementById("viewGroup").style.display = which==="group"?"":"none"
+  document.getElementById("viewRecord").style.display = which==="record"?"":"none"
+}
+function goHome(){
+  activeGroup = null; activeRecord = null
+  resetBatch()
+  showView("home")
+  document.getElementById("fab").style.display = "none"
+  document.getElementById("bottomBar").style.display = "flex"
+  document.getElementById("barLeft").style.display = ""
+  document.getElementById("barRight").style.display = "none"
+  renderHome()
+  saveViewState()
+}
+function enterGroup(id){
+  activeGroup = data.groups.find(x=>x.id===id)
+  if(!activeGroup) return
+  activeRecord = null
+  resetBatch()
+  showView("group")
+  document.getElementById("fab").style.display = "none"
+  document.getElementById("bottomBar").style.display = "flex"
+  document.getElementById("barLeft").style.display = "none"
+  document.getElementById("barRight").style.display = ""
+  renderGroup()
+  saveViewState()
+}
+function enterRecord(gid, rid){
+  activeGroup = data.groups.find(x=>x.id===gid)
+  activeRecord = activeGroup ? activeGroup.records.find(x=>x.id===rid) : null
+  if(!activeRecord) return
+  batchMode=false; selectedIds.clear()
+  const s=document.getElementById("searchInput")
+  if(s) s.value=""            // 进入新记录时清空上一个搜索词，避免列表被旧关键词过滤成空
+  showView("record")
+  document.getElementById("fab").style.display = "flex"
+  document.getElementById("bottomBar").style.display = "none"
+  renderNotes()
+  saveViewState()
+}
+function backToHome(){ goHome() }
+
+// ---------- 记住当前所在的层级 ----------
+// 壳里有“下拉刷新”会重载页面，页面重建会回到首页；记下来就能重建后回到原来那一层。
+const VIEW_KEY = "catNoteView"
+function saveViewState(){
+  try{
+    localStorage.setItem(VIEW_KEY, JSON.stringify({
+      gid: activeGroup ? activeGroup.id : null,
+      rid: activeRecord ? activeRecord.id : null
+    }))
+  }catch(e){}
+}
+function restoreViewState(){
+  let st = null
+  try{ st = JSON.parse(localStorage.getItem(VIEW_KEY) || "null") }catch(e){ st = null }
+  if(!st || !st.gid) return
+  const g = data.groups.find(x=>x.id===st.gid)
+  if(!g) return
+  if(st.rid){
+    const r = g.records.find(x=>x.id===st.rid)
+    if(r){ enterRecord(st.gid, st.rid); return }
+  }
+  enterGroup(st.gid)
+}
+
+// ---------- 首页：分组 + 内嵌记录 ----------
+function renderHome(){
+  const wrap = document.getElementById("groupList")
+  wrap.innerHTML = ""
+  if(data.groups.length === 0){
+    wrap.innerHTML = '<div class="empty">暂无分组，请在底部添加</div>'
+    return
+  }
+  data.groups.forEach(g=>{
+    const count = g.records.reduce((s,r)=>s+r.notes.length,0)
+    const box = document.createElement("div")
+    box.className = "group-block"
+    let recordsHtml = ""
+    if(g.records.length){
+      recordsHtml = '<div class="record-children">' + g.records.map(r=>`
+        <div class="record-mini sortable" data-sort="record" data-id="${r.id}" onclick="enterRecord('${g.id}','${r.id}')">
+          <span class="mini-icon">${r.icon||DEFAULT_RECORD_ICON}</span>
+          <span class="mini-name">${r.name}</span>
+          <span class="item-count">${r.notes.length} 条</span>
+          <span class="mini-actions">
+            <button class="act-btn" title="编辑" onclick="event.stopPropagation();editRecord('${r.id}')">✏️</button>
+            <button class="act-btn act-del" title="删除" onclick="event.stopPropagation();delRecord('${r.id}')">🗑️</button>
+          </span>
+        </div>`).join("") + "</div>"
+    }
+    box.innerHTML = `
+      <div class="item-row group-row sortable" data-sort="group" data-id="${g.id}" onclick="enterGroup('${g.id}')">
+        <div class="item-left">
+          <div class="item-icon">${g.icon||DEFAULT_GROUP_ICON}</div>
+          <div>
+            <span class="item-name">${g.name}</span>
+            <span class="item-count">${g.records.length} 组记录 · ${count} 条记事</span>
+          </div>
+        </div>
+        <div class="row-actions">
+          <button class="act-btn" title="编辑" onclick="event.stopPropagation();editGroup('${g.id}')">✏️</button>
+          <button class="act-btn act-del" title="删除" onclick="event.stopPropagation();delGroup('${g.id}')">🗑️</button>
+        </div>
+      </div>
+      ${recordsHtml}
+    `
+    wrap.appendChild(box)
+  })
+}
+
+function addGroup(){ openNameModal("group") }
+async function delGroup(id){
+  const g = data.groups.find(x=>x.id===id)
+  if(!g) return
+  const n = g.records.reduce((s,r)=>s+r.notes.length,0)
+  if(!await uiConfirm(`删除分组【${g.name}】？其下 ${g.records.length} 组记录、${n} 条记事将移入回收站，可在回收站恢复`)) return
+  data.trash.unshift({ kind:"group", id:g.id, name:g.name, icon:g.icon||DEFAULT_GROUP_ICON, deletedAt:new Date().toISOString(), snapshot:JSON.parse(JSON.stringify(g)) })
+  data.groups = data.groups.filter(x=>x.id!==id)
+  saveData(); renderHome()
+}
+
+// ---------- 分组页：记录 ----------
+function renderGroup(){
+  document.getElementById("groupTitle").innerText = activeGroup.name
+  const wrap = document.getElementById("recordList")
+  wrap.innerHTML = ""
+  if(activeGroup.records.length === 0){
+    wrap.innerHTML = '<div class="empty">暂无记录，点底部“添加记录”</div>'
+    return
+  }
+  activeGroup.records.forEach(r=>{
+    const row = document.createElement("div")
+    row.className = "item-row sortable"
+    row.setAttribute("data-sort","record")
+    row.setAttribute("data-id",r.id)
+    row.innerHTML = `
+      <div class="item-left" onclick="enterRecord('${activeGroup.id}','${r.id}')">
+        <div class="item-icon">${r.icon||DEFAULT_RECORD_ICON}</div>
+        <div>
+          <span class="item-name">${r.name}</span>
+          <span class="item-count">${r.notes.length} 条记事</span>
+        </div>
+      </div>
+      <div class="row-actions">
+        <button class="act-btn" title="编辑" onclick="event.stopPropagation();editRecord('${r.id}')">✏️</button>
+        <button class="act-btn act-del" title="删除" onclick="event.stopPropagation();delRecord('${r.id}')">🗑️</button>
+      </div>
+    `
+    wrap.appendChild(row)
+  })
+}
+function addRecord(){ openNameModal("record") }
+function findRecord(id){
+  for(const g of data.groups){ const r=g.records.find(x=>x.id===id); if(r) return {g,r} }
+  return null
+}
+async function delRecord(id){
+  const f = findRecord(id); if(!f) return
+  const {g,r} = f
+  if(!await uiConfirm(`删除记录【${r.name}】？其下 ${r.notes.length} 条记事将移入回收站，可在回收站恢复`)) return
+  data.trash.unshift({ kind:"record", id:r.id, groupId:g.id, name:r.name, icon:r.icon||DEFAULT_RECORD_ICON, deletedAt:new Date().toISOString(), snapshot:JSON.parse(JSON.stringify(r)) })
+  g.records = g.records.filter(x=>x.id!==id)
+  saveData()
+  if(currentView==="group") renderGroup(); else renderHome()
+}
+function editRecord(id){ openNameModal("recordEdit", id) }
+function editGroup(id){ openNameModal("groupEdit", id) }
+
+// ---------- 记录页：记事 ----------
+let batchMode = false
+let selectedIds = new Set()
+
+function highlightHtml(html, kw){
+  if(!kw) return html||""
+  const tmp=document.createElement("div"); tmp.innerHTML=html||""
+  const walker=document.createTreeWalker(tmp, NodeFilter.SHOW_TEXT, null)
+  const texts=[]
+  let node
+  while((node=walker.nextNode())) texts.push(node)
+  texts.forEach(t=>{
+    const text=t.nodeValue
+    if(text.toLowerCase().indexOf(kw)<0) return
+    const frag=document.createDocumentFragment()
+    let i=0
+    while(i<text.length){
+      const j=text.toLowerCase().indexOf(kw,i)
+      if(j<0){ frag.appendChild(document.createTextNode(text.slice(i))); break }
+      if(j>i) frag.appendChild(document.createTextNode(text.slice(i,j)))
+      const mark=document.createElement("mark"); mark.className="hl"
+      mark.textContent=text.slice(j,j+kw.length)
+      frag.appendChild(mark)
+      i=j+kw.length
+    }
+    t.parentNode.replaceChild(frag,t)
+  })
+  return tmp.innerHTML
+}
+
+function renderNotes(){
+  document.getElementById("recordTitle").innerText = activeRecord.name
+  const kw = document.getElementById("searchInput").value.trim().toLowerCase()
+  let list = activeRecord.notes
+  if(kw) list = list.filter(n=>{
+    const body=richText(n.content).toLowerCase()
+    const date=(n.recordDate||"").toLowerCase()
+    return body.includes(kw) || date.includes(kw)
+  })
+
+  const wrap = document.getElementById("noteList")
+  wrap.innerHTML = ""
+  document.getElementById("batchToggle").classList.toggle("active", batchMode)
+  if(batchMode){
+    document.getElementById("fab").style.display="none"
+    document.getElementById("batchBar").classList.add("show")
+  }else{
+    document.getElementById("fab").style.display="flex"
+    document.getElementById("batchBar").classList.remove("show")
+  }
+
+  if(list.length === 0){
+    wrap.innerHTML = '<div class="empty">暂无记事，点右下角 ＋ 添加</div>'
+    return
+  }
+  list.forEach(n=>{
+    const sid=String(n.id)
+    const checked=selectedIds.has(sid)
+    const div = document.createElement("div")
+    div.className = "note-item" + (batchMode && checked ? " sel" : "")
+    const thumbs = (n.images&&n.images.length)
+      ? `<span class="note-imgs">${n.images.map((s,i)=>`<span class="img-thumb note-thumb"><img src="${s}" alt="图片" data-idx="${i}"></span>`).join("")}</span>`
+      : ""
+    const checkbox = batchMode
+      ? `<input type="checkbox" class="note-check" ${checked?"checked":""} onclick="event.stopPropagation();toggleSelect('${sid}')">`
+      : ""
+    const actions = batchMode ? "" : `
+      <div class="note-actions">
+        <button class="act-btn" title="编辑" onclick="event.stopPropagation();editNote(${n.id})">✏️</button>
+        <button class="act-btn act-del" title="删除" onclick="event.stopPropagation();delNote(${n.id})">🗑️</button>
+      </div>`
+    const bodyHtml = kw ? highlightHtml(n.content||"",kw) : (n.content||"")
+    div.innerHTML = `
+      ${checkbox}
+      <div class="note-main">
+        <div class="note-head">
+          <span class="time-text">记录日期：${n.recordDate}${lunarLabel(n.recordDate)}</span>
+          ${thumbs}
+        </div>
+        ${n.content ? `<div class="note-content">${bodyHtml}</div>` : ""}
+      </div>
+      ${actions}
+    `
+    if(batchMode){ div.onclick = ()=>toggleSelect(sid) }
+    else{ div.onclick = ()=>openNoteDetail(n.id) }
+    // 缩略图点击看大图：用索引取图，避免把 dataURL 塞进内联事件
+    div.querySelectorAll(".note-thumb img").forEach(img=>{
+      img.onclick = ev=>{ ev.stopPropagation(); openLightbox(+img.dataset.idx, n.images) }
+    })
+    wrap.appendChild(div)
+  })
+}
+
+// ---------- 批量选择 ----------
+function resetBatch(){
+  batchMode=false; selectedIds.clear()
+  document.getElementById("batchBar").classList.remove("show")
+  document.getElementById("batchToggle").classList.remove("active")
+}
+function toggleBatch(){ batchMode=!batchMode; if(!batchMode) selectedIds.clear(); renderNotes() }
+function batchCancel(){ resetBatch(); renderNotes() }
+function toggleSelect(id){
+  if(selectedIds.has(id)) selectedIds.delete(id); else selectedIds.add(id)
+  renderNotes()
+}
+async function batchDelete(){
+  if(selectedIds.size===0){ toast("请先选择记事"); return }
+  if(!await uiConfirm(`删除选中的 ${selectedIds.size} 条记事？将移入回收站，可在回收站恢复`)) return
+  activeRecord.notes.forEach(n=>{
+    if(selectedIds.has(String(n.id))){
+      const plain=richText(n.content).trim()
+      data.trash.unshift({ kind:"note", id:n.id, groupId:activeGroup.id, recordId:activeRecord.id, name:(plain||n.recordDate||"记事").slice(0,20), icon:"📝", deletedAt:new Date().toISOString(), snapshot:JSON.parse(JSON.stringify(n)) })
+    }
+  })
+  activeRecord.notes = activeRecord.notes.filter(n=>!selectedIds.has(String(n.id)))
+  saveData(); selectedIds.clear(); renderNotes()
+}
+function batchExport(){
+  if(selectedIds.size===0){ toast("请先选择记事"); return }
+  const picked=activeRecord.notes.filter(n=>selectedIds.has(String(n.id)))
+  const header=[activeGroup?activeGroup.name:"", activeRecord.name].filter(Boolean).join(" / ")
+  const body=picked.map(n=>{
+    const imgs=(n.images&&n.images.length)?`（含${n.images.length}张图片，未随文本导出）`:""
+    return `${n.recordDate||""}\n${richToText(n.content)}${imgs}`
+  }).join("\n\n")
+  copyText([header, body].filter(Boolean).join("\n\n"), "已复制所选记事，可粘贴到微信或备忘录")
+}
+
+// ---------- 新建分组/记录弹窗 ----------
+function openNameModal(mode, targetId){
+  nameMode = mode
+  editingTargetId = targetId || null
+  const isGroup = mode==="group" || mode==="groupEdit"
+  const isEdit = mode==="groupEdit" || mode==="recordEdit"
+  if(isEdit){
+    if(mode==="groupEdit"){
+      const t=data.groups.find(x=>x.id===targetId)
+      if(!t) return
+      selectedIcon=t.icon||DEFAULT_GROUP_ICON
+      document.getElementById("nameInput").value=t.name
+      document.getElementById("nameModalTitle").innerText="编辑分组"
+    }else{
+      const f=findRecord(targetId)
+      if(!f) return
+      selectedIcon=f.r.icon||DEFAULT_RECORD_ICON
+      document.getElementById("nameInput").value=f.r.name
+      document.getElementById("nameModalTitle").innerText="编辑记录"
+    }
+  }else{
+    selectedIcon = isGroup ? DEFAULT_GROUP_ICON : DEFAULT_RECORD_ICON
+    document.getElementById("nameInput").value = ""
+    document.getElementById("nameModalTitle").innerText = isGroup ? "新建分组" : "新建记录"
+  }
+  renderIconGrid()
+  document.getElementById("nameMask").classList.add("show")
+}
+function renderIconGrid(){
+  const grid = document.getElementById("iconGrid")
+  grid.innerHTML = ""
+  ICONS.forEach(em=>{
+    const cell = document.createElement("div")
+    cell.className = "icon-cell" + (em===selectedIcon?" sel":"")
+    cell.innerText = em
+    cell.onclick = ()=>{ selectedIcon = em; renderIconGrid() }
+    grid.appendChild(cell)
+  })
+}
+function closeNameModal(e){
+  if(e && e.target !== document.getElementById("nameMask")) return
+  document.getElementById("nameMask").classList.remove("show")
+}
+function saveNameModal(){
+  const t = document.getElementById("nameInput").value.trim()
+  if(!t) return toast("名称不能为空")
+  if(nameMode === "group"){
+    if(data.groups.some(g=>g.name===t)) return toast("该分组已存在")
+    data.groups.push({ id:uid(), name:t, icon:selectedIcon, records:[] })
+    saveData(); renderHome()
+  }else if(nameMode === "record"){
+    if(activeGroup.records.some(r=>r.name===t)) return toast("该记录已存在")
+    activeGroup.records.push({ id:uid(), name:t, icon:selectedIcon, notes:[] })
+    saveData(); renderGroup()
+  }else if(nameMode === "groupEdit"){
+    const g=data.groups.find(x=>x.id===editingTargetId)
+    if(!g) return
+    if(data.groups.some(x=>x.id!==g.id && x.name===t)) return toast("该分组已存在")
+    g.name=t; g.icon=selectedIcon
+    saveData(); renderHome()
+  }else if(nameMode === "recordEdit"){
+    const f=findRecord(editingTargetId); if(!f) return
+    if(f.g.records.some(x=>x.id!==f.r.id && x.name===t)) return toast("该记录已存在")
+    f.r.name=t; f.r.icon=selectedIcon
+    saveData()
+    if(currentView==="group") renderGroup(); else renderHome()
+  }
+  closeNameModal()
+}
+
+// ---------- 居中弹窗 ----------
+let editingNoteId = null
+let modalImages = []
+const DRAFT_KEY = "catNoteDraft"
+
+function saveDraft(){
+  const date=document.getElementById("modalDate").value
+  const content=document.getElementById("modalContent").innerHTML
+  if(!editingNoteId && !date && isEmptyRich(content) && modalImages.length===0) return
+  const draft={ noteId: editingNoteId, date, content, images: modalImages.slice() }
+  try{
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft))
+  }catch(err){
+    // 图片太大存不下时，草稿里只留文字，避免草稿把存储配额吃满
+    try{ localStorage.setItem(DRAFT_KEY, JSON.stringify(Object.assign({},draft,{images:[]}))) }catch(e2){}
+  }
+}
+function clearDraft(){ localStorage.removeItem(DRAFT_KEY) }
+function loadDraft(){
+  let d=null
+  try{ d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null") }catch(e){ d=null }
+  if(!d) return false
+  const sameId=(d.noteId==null && editingNoteId==null) || String(d.noteId)===String(editingNoteId)
+  if(!sameId) return false
+  if(d.date) document.getElementById("modalDate").value=d.date
+  document.getElementById("modalContent").innerHTML=d.content||""
+  modalImages=(d.images||[]).slice()
+  return true
+}
+
+function openModal(noteId){
+  editingNoteId = noteId || null
+  const dateInput = document.getElementById("modalDate")
+  const contentEl = document.getElementById("modalContent")
+  let obj = null
+  if(editingNoteId != null) obj = activeRecord.notes.find(x=>x.id===editingNoteId)
+  if(obj){
+    dateInput.value = obj.recordDate || ""
+    contentEl.innerHTML = obj.content || ""
+    modalImages = (obj.images||[]).slice()
+    document.getElementById("modalTitle").innerText = "编辑记事"
+  }else{
+    const now=new Date()
+    dateInput.value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`
+    contentEl.innerHTML = ""
+    modalImages = []
+    document.getElementById("modalTitle").innerText = "新增记事"
+  }
+  loadDraft()
+  renderModalImages()
+  setDateMode("solar")
+  contentEl.oninput = saveDraft
+  dateInput.onchange = saveDraft
+  document.getElementById("modalMask").classList.add("show")
+}
+function richCmd(cmd){
+  document.getElementById("modalContent").focus()
+  document.execCommand(cmd, false, null)
+}
+function richColor(color){
+  document.getElementById("modalContent").focus()
+  document.execCommand("foreColor", false, color)
+}
+function isEmptyRich(html){
+  const tmp=document.createElement("div")
+  tmp.innerHTML=html
+  const text=(tmp.innerText||"").replace(/ /g," ").trim()
+  return text===""
+}
+function richText(html){
+  const tmp=document.createElement("div")
+  tmp.innerHTML=html||""
+  return tmp.innerText||""
+}
+function closeModal(e){
+  if(e && e.target !== document.getElementById("modalMask")) return
+  document.getElementById("modalMask").classList.remove("show")
+  // 明确点“取消”时清掉草稿；点遮罩空白处只关闭，草稿保留，方便回来继续写
+  if(!e){ clearDraft(); editingNoteId = null; modalImages = [] }
+}
+function renderModalImages(){
+  const grid = document.getElementById("modalImgGrid")
+  grid.innerHTML = ""
+  modalImages.forEach((src,idx)=>{
+    const cell=document.createElement("div")
+    cell.className="img-thumb"
+    cell.innerHTML=`<img src="${src}" alt="图片"><button class="img-del" onclick="event.stopPropagation();removeModalImage(${idx})">✕</button>`
+    cell.querySelector("img").onclick=()=>openLightbox(idx, modalImages)
+    grid.appendChild(cell)
+  })
+}
+function removeModalImage(idx){
+  modalImages.splice(idx,1)
+  renderModalImages(); saveDraft()
+}
+function onPickImages(event){
+  const files=[...event.target.files]
+  if(!files.length) return
+  files.forEach(f=>compressImage(f, dataUrl=>{
+    if(dataUrl) modalImages.push(dataUrl)
+    renderModalImages(); saveDraft()
+  }))
+  event.target.value=""
+}
+function compressImage(file, cb){
+  const reader=new FileReader()
+  reader.onload=e=>{
+    const img=new Image()
+    img.onload=()=>{
+      const MAX=1200
+      let w=img.width,h=img.height
+      if(w>MAX){ h=Math.round(h*MAX/w); w=MAX }
+      const canvas=document.createElement("canvas")
+      canvas.width=w;canvas.height=h
+      canvas.getContext("2d").drawImage(img,0,0,w,h)
+      cb(canvas.toDataURL("image/jpeg",0.82))
+    }
+    img.onerror=()=>cb(null)
+    img.src=e.target.result
+  }
+  reader.readAsDataURL(file)
+}
+// 记事 id：保证单调递增，避免同一毫秒内连加两条撞 id
+let lastNoteId = 0
+function nextNoteId(){
+  let maxId = lastNoteId
+  data.groups.forEach(g=>g.records.forEach(r=>r.notes.forEach(n=>{ if(typeof n.id==="number" && n.id>maxId) maxId=n.id })))
+  lastNoteId = Math.max(Date.now(), maxId+1)
+  return lastNoteId
+}
+
+function saveNoteFromModal(){
+  const contentEl=document.getElementById("modalContent")
+  const rawHtml=contentEl.innerHTML
+  const content=isEmptyRich(rawHtml)?"":rawHtml
+  const selectDate=document.getElementById("modalDate").value
+  if(!selectDate) return toast("请选择日期")
+  if(editingNoteId != null){
+    const obj=activeRecord.notes.find(x=>x.id===editingNoteId)
+    if(obj){
+      obj.content=content; obj.recordDate=selectDate; obj.images=modalImages.slice()
+    }
+  }else{
+    activeRecord.notes.unshift({ id:nextNoteId(), content, recordDate:selectDate, images:modalImages.slice() })
+  }
+  if(!saveData()) return   // 存储满时不关闭弹窗、不清草稿，避免内容丢失
+  clearDraft(); closeModal(); renderNotes()
+}
+
+function editNote(id){ openModal(id) }
+
+// ---------- 查看记事详情 ----------
+let viewingNoteId = null
+function openNoteDetail(id){
+  const n = activeRecord.notes.find(x=>x.id===id)
+  if(!n) return
+  viewingNoteId = id
+  let dateLine = "记录日期：" + (n.recordDate || "") + lunarLabel(n.recordDate)
+  document.getElementById("viewDate").innerText = dateLine
+  const vc = document.getElementById("viewContent")
+  vc.innerHTML = n.content || ""
+  renderViewImages()
+  document.getElementById("viewMask").classList.add("show")
+}
+function renderViewImages(){
+  const n = activeRecord.notes.find(x=>x.id===viewingNoteId)
+  const gridEl = document.getElementById("viewImgGrid")
+  gridEl.innerHTML = ""
+  const imgs = Array.isArray(n && n.images) ? n.images : []
+  imgs.forEach((src,idx)=>{
+    const cell=document.createElement("div")
+    cell.className="img-thumb"
+    cell.innerHTML=`<img src="${src}" alt="图片"><button class="img-del" onclick="event.stopPropagation();removeViewImage(${idx})">✕</button>`
+    cell.querySelector("img").onclick=()=>openLightbox(idx, imgs)
+    gridEl.appendChild(cell)
+  })
+}
+function removeViewImage(idx){
+  const n=activeRecord.notes.find(x=>x.id===viewingNoteId)
+  if(!n) return
+  n.images = (n.images||[]).slice()
+  n.images.splice(idx,1)
+  saveData()
+  renderViewImages()
+  renderNotes()
+}
+function closeNoteDetail(e){
+  if(e && e.target !== document.getElementById("viewMask")) return
+  document.getElementById("viewMask").classList.remove("show")
+}
+function editFromDetail(){
+  const id = viewingNoteId
+  closeNoteDetail()
+  editNote(id)
+}
+
+// ---------- 记事分享 ----------
+function richToText(html){
+  if(!html) return ""
+  const t=document.createElement("div")
+  t.innerHTML=html
+  return (t.innerText||"").trim()
+}
+function copyText(text, okMsg){
+  const done=()=>toast(okMsg || "已复制内容，可粘贴到微信、备忘录等")
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text,done))
+  }else{
+    fallbackCopy(text,done)
+  }
+}
+function fallbackCopy(text,done){
+  const ta=document.createElement("textarea")
+  ta.value=text; ta.style.position="fixed"; ta.style.opacity="0"
+  document.body.appendChild(ta); ta.select()
+  try{ document.execCommand("copy"); done() }catch(e){ toast("复制失败，请长按正文手动复制") }
+  document.body.removeChild(ta)
+}
+async function shareNote(){
+  const n=activeRecord.notes.find(x=>x.id===viewingNoteId)
+  if(!n) return
+  const gName=activeGroup?activeGroup.name:""
+  const rName=activeRecord?activeRecord.name:""
+  const dateLine=(n.recordDate||"")+lunarLabel(n.recordDate)
+  const plain=richToText(n.content)
+  const header=(gName&&rName)?`${gName} / ${rName}`:(gName||rName||"")
+  const text=[header,dateLine,plain].filter(Boolean).join("\n")
+  if(navigator.share){
+    try{
+      await navigator.share({ title:"简单记记事", text })
+    }catch(err){
+      if(err && err.name!=="AbortError") copyText(text)
+    }
+  }else{
+    copyText(text)
+  }
+}
+
+// 大图预览：参数可以是大图地址，也可以是“索引 + 图片数组”
+let lightboxSrcs = []
+function openLightbox(srcOrIdx, list){
+  let src
+  if(typeof srcOrIdx === "number"){
+    const arr = Array.isArray(list) ? list : lightboxSrcs
+    src = arr[srcOrIdx] || ""
+  }else{
+    src = String(srcOrIdx || "")
+  }
+  if(!src) return
+  document.getElementById("lightboxImg").src = src
+  document.getElementById("lightboxMask").classList.add("show")
+}
+function closeLightbox(){ document.getElementById("lightboxMask").classList.remove("show") }
+async function delNote(id){
+  const n=activeRecord.notes.find(x=>x.id===id)
+  if(!n) return
+  if(!await uiConfirm("删除这条记事？将移入回收站，可在回收站恢复")) return
+  const plain=richText(n.content).trim()
+  const label=(plain||n.recordDate||"记事").slice(0,20)
+  data.trash.unshift({ kind:"note", id:n.id, groupId:activeGroup.id, recordId:activeRecord.id, name:label, icon:"📝", deletedAt:new Date().toISOString(), snapshot:JSON.parse(JSON.stringify(n)) })
+  activeRecord.notes = activeRecord.notes.filter(x=>x.id!==id)
+  saveData(); renderNotes()
+}
+
+// ---------- 回收站 ----------
+function openTrash(){ renderTrash(); document.getElementById("trashMask").classList.add("show") }
+function closeTrash(e){
+  if(e && e.target !== document.getElementById("trashMask")) return
+  document.getElementById("trashMask").classList.remove("show")
+}
+function trashLabel(kind){ return kind==="group"?"分组":kind==="record"?"记录":"记事" }
+function renderTrash(){
+  const wrap=document.getElementById("trashList")
+  wrap.innerHTML=""
+  if(!data.trash.length){ wrap.innerHTML='<div class="empty">回收站为空</div>'; return }
+  data.trash.forEach((t,i)=>{
+    const d=new Date(t.deletedAt)
+    const dateStr=isNaN(d.getTime())?"":d.toLocaleString("zh-CN",{hour12:false})
+    const div=document.createElement("div")
+    div.className="trash-item"
+    div.innerHTML=`
+      <div class="trash-info">
+        <div class="trash-name">${t.icon||""} ${t.name||"(未命名)"}</div>
+        <div class="trash-meta">${trashLabel(t.kind)} · 删除于 ${dateStr}</div>
+      </div>
+      <div class="trash-actions">
+        <button class="act-btn" title="恢复" onclick="restoreTrash(${i})">♻️</button>
+        <button class="act-btn act-del" title="彻底删除" onclick="purgeTrash(${i})">🗑️</button>
+      </div>`
+    wrap.appendChild(div)
+  })
+}
+function restoreTrash(i){
+  const t=data.trash[i]; if(!t) return
+  const snap=JSON.parse(JSON.stringify(t.snapshot))
+  if(t.kind==="group"){
+    if(!data.groups.find(x=>x.id===t.id)) data.groups.push(snap)
+  }else if(t.kind==="record"){
+    const g=data.groups.find(x=>x.id===t.groupId)
+    if(g){ if(!g.records.find(x=>x.id===t.id)) g.records.push(snap) }
+    else { toast("原分组已不在，无法恢复该记录"); return }
+  }else{
+    const g=data.groups.find(x=>x.id===t.groupId)
+    const r=g?g.records.find(x=>x.id===t.recordId):null
+    if(r){ if(!r.notes.find(x=>x.id===t.id)) r.notes.push(snap) }
+    else { toast("原记录已不在，无法恢复该记事"); return }
+  }
+  data.trash.splice(i,1)
+  saveData(); renderTrash()
+  if(currentView==="group") renderGroup(); else if(currentView==="record") renderNotes(); else renderHome()
+}
+async function purgeTrash(i){
+  const t=data.trash[i]; if(!t) return
+  if(!await uiConfirm(`彻底删除【${t.name}】？此操作不可恢复`)) return
+  data.trash.splice(i,1); saveData(); renderTrash()
+}
+async function emptyTrash(){
+  if(!data.trash.length){ toast("回收站已为空"); return }
+  if(!await uiConfirm("确定清空回收站？其中内容将彻底删除，不可恢复")) return
+  data.trash=[]; saveData(); renderTrash()
+}
+
+// ---------- 导出备份 / 粘贴恢复（壳不支持下载和选文件，走文本复制粘贴） ----------
+let backupPayload = ""
+function dataWithoutImages(){
+  return {
+    groups: data.groups.map(g=>Object.assign({},g,{
+      records: g.records.map(r=>Object.assign({},r,{
+        notes: r.notes.map(n=>Object.assign({},n,{ images: [] }))
+      }))
+    })),
+    trash: []
+  }
+}
+function openBackup(){
+  backupPayload = JSON.stringify(data, null, 1)
+  const ta = document.getElementById("backupText")
+  ta.value = backupPayload
+  document.getElementById("backupMask").classList.add("show")
+}
+function closeBackup(){
+  document.getElementById("backupMask").classList.remove("show")
+  document.getElementById("backupText").value = ""
+}
+function copyBackup(withImages){
+  const text = withImages ? backupPayload : JSON.stringify(dataWithoutImages(), null, 1)
+  document.getElementById("backupText").value = text
+  copyText(text, withImages ? "已复制完整备份，去微信「文件传输助手」粘贴保存" : "已复制纯文字备份（不含图片）")
+}
+function openRestore(){
+  document.getElementById("restoreText").value = ""
+  document.getElementById("restoreMask").classList.add("show")
+}
+function closeRestore(){
+  document.getElementById("restoreMask").classList.remove("show")
+}
+async function doRestore(){
+  const raw = document.getElementById("restoreText").value.trim()
+  if(!raw) return toast("先把备份内容粘贴进来")
+  let obj
+  try{
+    obj = normalizeImported(JSON.parse(raw))
+  }catch(err){
+    return toast("这段内容不是有效备份（JSON 解析失败）")
+  }
+  if(!await uiConfirm("恢复将覆盖当前全部数据，确定继续？")) return
+  data = obj
+  if(!saveData(true)) return toast("恢复失败：本机存储空间不足，请先清理数据再试")
+  activeGroup = null; activeRecord = null
+  closeRestore(); closeSettings()
+  showView("home")
+  document.getElementById("fab").style.display = "none"
+  document.getElementById("bottomBar").style.display = "flex"
+  document.getElementById("barLeft").style.display = ""
+  document.getElementById("barRight").style.display = "none"
+  renderHome()
+  toast("恢复成功")
+}
+
+// ---------- 设置弹窗 / 导入恢复 ----------
+function openSettings(){
+  applyTheme()
+  applyFontSize()
+  document.getElementById("settingsMask").classList.add("show")
+}
+function closeSettings(e){
+  if(e && e.target !== document.getElementById("settingsMask")) return
+  document.getElementById("settingsMask").classList.remove("show")
+}
+function normalizeImported(obj){
+  if(!obj || !Array.isArray(obj.groups)) throw new Error("格式不正确")
+  if(!Array.isArray(obj.trash)) obj.trash = []
+  obj.groups.forEach(g=>{
+    if(!g.id) g.id = uid()
+    if(typeof g.name!=="string" || !g.name) g.name = "未命名分组"
+    if(!Array.isArray(g.records)) g.records = []
+    g.records.forEach(r=>{
+      if(!r.id) r.id = uid()
+      if(typeof r.name!=="string" || !r.name) r.name = "未命名记录"
+      if(!Array.isArray(r.notes)) r.notes = []
+    })
+  })
+  return obj
+}
+renderHome()
+restoreViewState()   // 壳里“下拉刷新”会重载页面，这里把用户送回原来那一层
+
+// ---------- 右滑返回（页面内手势） ----------
+// 系统返回手势只占用屏幕最左侧那一条，WebView 拿不到；页面内手势负责其余区域：
+// 在二级页面任意位置向右滑 ≥90px、且基本是横向（竖着滑不触发），就返回上一级。
+const SWIPE_THRESHOLD = 90
+let touchStartX = 0
+let touchStartY = 0
+let swipeCandidate = false
+let swipeHorizontal = false
+
+function modalOpen(){
+  return document.getElementById("modalMask").classList.contains("show") ||
+         document.getElementById("nameMask").classList.contains("show") ||
+         document.getElementById("viewMask").classList.contains("show") ||
+         document.getElementById("settingsMask").classList.contains("show") ||
+         document.getElementById("trashMask").classList.contains("show") ||
+         document.getElementById("backupMask").classList.contains("show") ||
+         document.getElementById("restoreMask").classList.contains("show") ||
+         document.getElementById("confirmMask").classList.contains("show")
+}
+// 阻止“顶部下拉”触发下拉刷新（浏览器/WebView 的原生 overscroll 会被这个拦掉）
+let pullStartY = 0
+let pullTracking = false
+document.addEventListener("touchstart", e=>{
+  pullTracking = e.touches.length === 1
+  if(pullTracking) pullStartY = e.touches[0].clientY
+}, {passive:true})
+document.addEventListener("touchmove", e=>{
+  if(!pullTracking || e.touches.length !== 1) return
+  if(modalOpen()) return
+  const dy = e.touches[0].clientY - pullStartY
+  const atTop = (window.pageYOffset || document.documentElement.scrollTop || 0) <= 0
+  if(atTop && dy > 6) e.preventDefault()
+}, {passive:false})
+
+document.addEventListener("touchstart", e=>{
+  const t = e.touches[0]
+  touchStartX = t.clientX
+  touchStartY = t.clientY
+  swipeHorizontal = false
+  // 二级页面才需要返回；弹窗打开时不接管
+  swipeCandidate = currentView !== "home" && !modalOpen()
+}, {passive:true})
+document.addEventListener("touchmove", e=>{
+  if(!swipeCandidate) return
+  if(sortState && sortState.active) return        // 正在长按排序，别抢手势
+  const t = e.touches[0]
+  const dx = t.clientX - touchStartX
+  const dy = Math.abs(t.clientY - touchStartY)
+  if(dx <= 0) return                              // 往左滑不归这里管
+  // 只判方向，不做提前拦截：竖着滑（dy 大）直接不 preventDefault，页面照常滚动
+  if(dx > 25 && dy < dx * 0.8){
+    swipeHorizontal = true
+    e.preventDefault()
+  }
+}, {passive:false})
+document.addEventListener("touchend", e=>{
+  if(!swipeCandidate) return
+  const t = e.changedTouches[0]
+  const dx = t.clientX - touchStartX
+  const dy = Math.abs(t.clientY - touchStartY)
+  // 不要求 swipeHorizontal（快速一划可能没有中间事件），只看最终位移与方向
+  if(dx >= SWIPE_THRESHOLD && dy <= Math.max(50, dx * 0.55)){
+    if(currentView === "group") goHome()
+    else if(currentView === "record") backToHome()
+  }
+  swipeCandidate = false
+  swipeHorizontal = false
+})
+document.addEventListener("touchcancel", ()=>{ swipeCandidate = false; swipeHorizontal = false })
+
+// ---------- 长按拖拽排序 ----------
+let sortState = null
+let suppressClick = false
+function recordArrById(rid){
+  for(const g of data.groups){
+    if(g.records.some(x=>String(x.id)===String(rid))) return g.records
+  }
+  return null
+}
+function sortElsOf(type){
+  return Array.from(document.querySelectorAll(`[data-sort="${type}"]`))
+}
+function sortCandidates(st){
+  if(st.type==="group") return sortElsOf("group")
+  const block=st.el && st.el.closest(".group-block")
+  if(block) return Array.from(block.querySelectorAll('[data-sort="record"]'))
+  return sortElsOf("record")
+}
+function reRenderCurrent(){
+  if(currentView==="group") renderGroup(); else renderHome()
+}
+function beginSort(el, clientY, clientX, pointer){
+  const type=el.getAttribute("data-sort")
+  const id=el.getAttribute("data-id")
+  const arr=type==="group"?data.groups:recordArrById(id)
+  if(!arr) return
+  const index=arr.findIndex(x=>String(x.id)===String(id))
+  if(index<0) return
+  sortState={type,id,arr,index,el,startY:clientY,startX:clientX,timer:null,active:false,pointer,dragged:false}
+  sortState.timer=setTimeout(()=>{
+    if(!sortState) return
+    sortState.active=true
+    sortState.el && sortState.el.classList.add("dragging")
+    if(navigator.vibrate) navigator.vibrate(15)
+  }, pointer==="mouse"?250:350)
+}
+function moveSort(clientY, clientX){
+  if(!sortState) return
+  if(!sortState.active){
+    const dy=Math.abs(clientY-sortState.startY), dx=Math.abs(clientX-sortState.startX)
+    if(sortState.pointer==="mouse" && dy>6){ sortState.active=true; sortState.el&&sortState.el.classList.add("dragging") }
+    else return
+  }
+  const els=sortCandidates(sortState)
+  let target=-1
+  els.forEach((el,i)=>{
+    const r=el.getBoundingClientRect()
+    if(clientY>=r.top && clientY<=r.bottom) target=i
+  })
+  if(target<0){
+    let best=0,bd=Infinity
+    els.forEach((el,i)=>{const r=el.getBoundingClientRect();const d=Math.abs((r.top+r.height/2)-clientY);if(d<bd){bd=d;best=i}})
+    target=best
+  }
+  if(target!==sortState.index && target>=0 && target<sortState.arr.length){
+    const [it]=sortState.arr.splice(sortState.index,1)
+    sortState.arr.splice(target,0,it)
+    sortState.index=target
+    sortState.dragged=true
+    saveData(); reRenderCurrent()
+    sortState.el=sortElsOf(sortState.type).find(x=>x.getAttribute("data-id")===sortState.id)||null
+    if(sortState.el) sortState.el.classList.add("dragging")
+  }
+}
+function endSort(){
+  const st=sortState
+  if(st){
+    document.querySelectorAll('.dragging').forEach(e=>e.classList.remove('dragging'))
+    clearTimeout(st.timer)
+    sortState=null
+    if(st.active && st.dragged){
+      suppressClick=true
+      setTimeout(()=>{suppressClick=false},300)
+      reRenderCurrent()
+    }
+  }
+}
+function isActionTarget(t){ return t.closest && t.closest(".act-btn,.row-actions,.mini-actions") }
+
+// 触摸长按拖拽
+document.addEventListener("touchstart", e=>{
+  if(modalOpen()) return
+  const el=e.target.closest("[data-sort]")
+  if(!el || isActionTarget(e.target)) return
+  if(sortState){ clearTimeout(sortState.timer); sortState=null }
+  beginSort(el, e.touches[0].clientY, e.touches[0].clientX, "touch")
+},{passive:true})
+document.addEventListener("touchmove", e=>{
+  if(!sortState || sortState.pointer!=="touch") return
+  const t=e.touches[0]
+  // 长按还没激活就移动了：判定为滚动/误触，放弃拖拽，不拦默认行为，页面照常滚动
+  if(!sortState.active){
+    const dy=Math.abs(t.clientY-sortState.startY), dx=Math.abs(t.clientX-sortState.startX)
+    if(dy>8 || dx>8){ clearTimeout(sortState.timer); sortState=null }
+    return
+  }
+  e.preventDefault()
+  moveSort(t.clientY, t.clientX)
+},{passive:false})
+document.addEventListener("touchend", endSort)
+document.addEventListener("touchcancel", endSort)
+
+// 鼠标拖拽（桌面/部分 WebView 兜底）
+document.addEventListener("mousedown", e=>{
+  if(modalOpen()) return
+  const el=e.target.closest("[data-sort]")
+  if(!el || isActionTarget(e.target)) return
+  if(sortState) clearTimeout(sortState.timer)
+  beginSort(el, e.clientY, e.clientX, "mouse")
+})
+document.addEventListener("mousemove", e=>{
+  if(!sortState || sortState.pointer!=="mouse") return
+  moveSort(e.clientY, e.clientX)
+})
+document.addEventListener("mouseup", endSort)
+document.addEventListener("click", e=>{
+  if(suppressClick){ e.stopPropagation(); e.preventDefault() }
+}, true)
+</script>
+</body>
+</html>
